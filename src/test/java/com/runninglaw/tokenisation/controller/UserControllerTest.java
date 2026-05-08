@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -87,6 +88,66 @@ class UserControllerTest {
 	@Test
 	void createUser_withNoBody_returnsBadRequest() throws Exception {
 		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void updateUser_returnsOkWithUpdatedDetails() throws Exception {
+		UUID userId = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
+		String requestBody = """
+				{
+					"firstName": "Jane",
+					"lastName": "Smith",
+					"age": 25,
+					"phone": "07987654321",
+					"houseNumber": "10",
+					"addressLine1": "Oxford Street",
+					"addressLine2": "Westminster",
+					"postcode": "W1D 1BS"
+				}
+				""";
+
+		mockMvc.perform(put("/users/{id}", userId)
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.firstName").value("Jane"))
+				.andExpect(jsonPath("$.lastName").value("Smith"))
+				.andExpect(jsonPath("$.age").value(25))
+				.andExpect(jsonPath("$.phone").value("07987654321"))
+				.andExpect(jsonPath("$.houseNumber").value("10"))
+				.andExpect(jsonPath("$.addressLine1").value("Oxford Street"))
+				.andExpect(jsonPath("$.addressLine2").value("Westminster"))
+				.andExpect(jsonPath("$.postcode").value("W1D 1BS"));
+	}
+
+	@Test
+	void updateUser_withInvalidUuid_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "Jane",
+					"lastName": "Smith",
+					"age": 25,
+					"phone": "07987654321",
+					"houseNumber": "10",
+					"addressLine1": "Oxford Street",
+					"addressLine2": "Westminster",
+					"postcode": "W1D 1BS"
+				}
+				""";
+
+		mockMvc.perform(put("/users/{id}", "not-a-uuid")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void updateUser_withNoBody_returnsBadRequest() throws Exception {
+		UUID userId = UUID.randomUUID();
+
+		mockMvc.perform(put("/users/{id}", userId)
 					.contentType(MediaType.APPLICATION_JSON))
 				.andExpect(status().isBadRequest());
 	}
