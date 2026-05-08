@@ -12,25 +12,26 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.runninglaw.tokenisation.model.CreateUserRequest;
+import com.runninglaw.tokenisation.model.UserRequest;
+import com.runninglaw.tokenisation.model.UserResponse;
 
 @RestController
 @RequestMapping("/users")
 public class UserController {
 
 	@GetMapping("/{id}")
-	public ResponseEntity<String> getUserById(@PathVariable("id") UUID id) {
-		return ResponseEntity.ok("User ID: " + id);
+	public ResponseEntity<UserResponse> getUserById(@PathVariable("id") UUID id) {
+		return ResponseEntity.ok(new UserResponse(id));
 	}
 
 	@PostMapping
-	public ResponseEntity<CreateUserRequest> createUser(@RequestBody CreateUserRequest request) {
+	public ResponseEntity<UserRequest> createUser(@RequestBody UserRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(request);
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<CreateUserRequest> updateUser(@PathVariable("id") UUID id,
-			@RequestBody CreateUserRequest request) {
+	public ResponseEntity<UserRequest> updateUser(@PathVariable("id") UUID id,
+			@RequestBody UserRequest request) {
 		return ResponseEntity.ok(request);
 	}
 

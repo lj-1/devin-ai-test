@@ -11,7 +11,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -30,7 +29,7 @@ class UserControllerTest {
 
 		mockMvc.perform(get("/users/{id}", userId))
 				.andExpect(status().isOk())
-				.andExpect(content().string("User ID: " + userId));
+				.andExpect(jsonPath("$.id").value(userId.toString()));
 	}
 
 	@Test
@@ -39,7 +38,7 @@ class UserControllerTest {
 
 		mockMvc.perform(get("/users/{id}", userId))
 				.andExpect(status().isOk())
-				.andExpect(content().string("User ID: " + userId));
+				.andExpect(jsonPath("$.id").value(userId.toString()));
 	}
 
 	@Test
