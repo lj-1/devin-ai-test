@@ -151,4 +151,282 @@ class UserControllerTest {
 				.andExpect(status().isBadRequest());
 	}
 
+	// --- firstName validation ---
+
+	@Test
+	void createUser_withNullFirstName_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"lastName": "Doe",
+					"age": 30,
+					"phone": "07123456789",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void createUser_withEmptyFirstName_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "",
+					"lastName": "Doe",
+					"age": 30,
+					"phone": "07123456789",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void createUser_withSpecialCharFirstName_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John!@#",
+					"lastName": "Doe",
+					"age": 30,
+					"phone": "07123456789",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	// --- lastName validation ---
+
+	@Test
+	void createUser_withNullLastName_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"age": 30,
+					"phone": "07123456789",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void createUser_withEmptyLastName_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"lastName": "",
+					"age": 30,
+					"phone": "07123456789",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void createUser_withSpecialCharLastName_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"lastName": "Doe-Smith",
+					"age": 30,
+					"phone": "07123456789",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	// --- age validation ---
+
+	@Test
+	void createUser_withAgeLessThan17_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"lastName": "Doe",
+					"age": 16,
+					"phone": "07123456789",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void createUser_withAgeExactly17_returnsCreated() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"lastName": "Doe",
+					"age": 17,
+					"phone": "07123456789",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isCreated());
+	}
+
+	// --- phone validation ---
+
+	@Test
+	void createUser_withNullPhone_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"lastName": "Doe",
+					"age": 30,
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void createUser_withLettersInPhone_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"lastName": "Doe",
+					"age": 30,
+					"phone": "0712abc",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void createUser_withCountryCodePhone_returnsCreated() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"lastName": "Doe",
+					"age": 30,
+					"phone": "+447123456789",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isCreated());
+	}
+
+	// --- addressLine1 validation ---
+
+	@Test
+	void createUser_withNullAddressLine1_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"lastName": "Doe",
+					"age": 30,
+					"phone": "07123456789",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	// --- postcode validation ---
+
+	@Test
+	void createUser_withNullPostcode_returnsBadRequest() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"lastName": "Doe",
+					"age": 30,
+					"phone": "07123456789",
+					"addressLine1": "Baker Street"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isBadRequest());
+	}
+
+	// --- optional fields ---
+
+	@Test
+	void createUser_withoutOptionalFields_returnsCreated() throws Exception {
+		String requestBody = """
+				{
+					"firstName": "John",
+					"lastName": "Doe",
+					"age": 30,
+					"phone": "07123456789",
+					"addressLine1": "Baker Street",
+					"postcode": "NW1 6XE"
+				}
+				""";
+
+		mockMvc.perform(post("/users")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(requestBody))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.firstName").value("John"))
+				.andExpect(jsonPath("$.houseNumber").isEmpty())
+				.andExpect(jsonPath("$.addressLine2").isEmpty());
+	}
+
 }

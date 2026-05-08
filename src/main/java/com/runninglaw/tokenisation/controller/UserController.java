@@ -2,6 +2,8 @@ package com.runninglaw.tokenisation.controller;
 
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,13 +27,13 @@ public class UserController {
 	}
 
 	@PostMapping
-	public ResponseEntity<UserRequest> createUser(@RequestBody UserRequest request) {
+	public ResponseEntity<UserRequest> createUser(@Valid @RequestBody UserRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(request);
 	}
 
 	@PutMapping("/{id}")
 	public ResponseEntity<UserRequest> updateUser(@PathVariable("id") UUID id,
-			@RequestBody UserRequest request) {
+			@Valid @RequestBody UserRequest request) {
 		return ResponseEntity.ok(request);
 	}
 
